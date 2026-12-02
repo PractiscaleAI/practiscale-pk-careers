@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 import RoutePreloader from "@/components/route-preloader";
 import SocialDock from "@/components/social-dock";
@@ -69,6 +70,13 @@ export default function RootLayout({
               telephone: "+92-333-4000600",
             }),
           }}
+        />
+        <Script
+          id="ghl-chat-widget"
+          src="https://widgets.leadconnectorhq.com/loader.js"
+          data-resources-url="https://widgets.leadconnectorhq.com/chat-widget/loader.js"
+          data-widget-id="6b10595186c0cec0982c702c"
+          strategy="lazyOnload"
         />
       </body>
     </html>
