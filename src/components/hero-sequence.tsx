@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import * as THREE from "three";
+import type * as THREE from "three";
 type Manifest = {
   desktop: string[];
   mobile: string[];
@@ -95,6 +95,8 @@ export default function HeroSequence() {
     };
     const start = async () => {
       try {
+        const THREE = await import("three");
+        if (stopped || failed) return;
         const manifest: Manifest = await fetch("/media/hero-manifest.json", {
           signal: controller.signal,
         }).then((r) => {

@@ -9,8 +9,8 @@ import {
   clamp,
   smooth,
 } from "@/lib/career-content";
-import { createCareerWorld, type CareerWorld } from "./career-world";
-import { loadCareerBrain } from "@/lib/career-brain";
+import type { CareerWorld } from "./career-world";
+
 import { mountSceneAnchor } from "@/lib/scene-anchor.js";
 import styles from "./career-section.module.css";
 
@@ -246,6 +246,12 @@ export default function CareerStage({ children }: { children: ReactNode }) {
       }
       try {
         if (!compact && !world) {
+          const [{ createCareerWorld }, { loadCareerBrain }] =
+            await Promise.all([
+              import("./career-world"),
+              import("@/lib/career-brain"),
+            ]);
+          if (disposed || current !== revision) return;
           const brain = await loadCareerBrain();
           if (disposed || current !== revision) return;
           world = createCareerWorld(host, brain, () => {

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import Script from "next/script";
+import ChatWidget from "@/components/chat-widget";
+import SmoothScroll from "@/components/smooth-scroll";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 import RoutePreloader from "@/components/route-preloader";
 import SocialDock from "@/components/social-dock";
@@ -54,6 +56,7 @@ export default function RootLayout({
         <a className="skip-link" href="#main">
           Skip to content
         </a>
+        <SmoothScroll />
         <RoutePreloader />
         {children}
         <SocialDock />
@@ -71,13 +74,7 @@ export default function RootLayout({
             }),
           }}
         />
-        <Script
-          id="ghl-chat-widget"
-          src="https://widgets.leadconnectorhq.com/loader.js"
-          data-resources-url="https://widgets.leadconnectorhq.com/chat-widget/loader.js"
-          data-widget-id="6b10595186c0cec0982c702c"
-          strategy="lazyOnload"
-        />
+        <ChatWidget />
       </body>
     </html>
   );

@@ -88,7 +88,7 @@ html,body{background:transparent!important}
 <details id="ctl">
   <summary>Preview controls</summary>
   <label>Film grain <input type="checkbox" id="showNoise"></label>
-  <label>Fill (s) <input type="range" id="duration" min="0.5" max="8" step="0.1" value="3"></label>
+  <label>Fill (s) <input type="range" id="duration" min="0.5" max="8" step="0.1" value="4"></label>
   <label>Easing <select id="easing"><option value="ease-in-out">Ease in-out</option><option value="ease-out">Ease out</option><option value="linear">Linear</option></select></label>
   <button id="replay">Replay</button>
 </details>
@@ -161,12 +161,19 @@ html,body{background:transparent!important}
       var raw=Math.min((performance.now()-start)/total,1);
       if(raw<1){paint(fn(raw),false);raf=requestAnimationFrame(tick);return}
       paint(1,true);
-      hold=setTimeout(exit,HOLD);
+      function waitForContent(){
+        var ready=true;
+        try { ready=parent===window || parent.document.documentElement.dataset.contentReady==='true'; } catch(e) {}
+        if(!ready){hold=setTimeout(waitForContent,100);return}
+        hold=setTimeout(exit,HOLD);
+      }
+      waitForContent();
     })();
   }
   ['showNoise'].forEach(function(id){$(id).addEventListener('input',applyStyle)});
   $('replay').addEventListener('click',run);
   $('ctl').open=innerWidth>=1100&&innerHeight>=720;
+  try { if(parent.sessionStorage.getItem('practiscale-intro-seen')==='1')$('duration').value=1.5; } catch(e) {}
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){$('duration').value=1}
   run();
 })();

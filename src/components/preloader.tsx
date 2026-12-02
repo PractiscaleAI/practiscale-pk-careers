@@ -23,11 +23,41 @@ export default function Preloader() {
     const focus = requestAnimationFrame(() =>
       root.current?.focus({ preventScroll: true }),
     );
+    document.documentElement.dataset.contentReady = "false";
+    let cancelled = false;
+    const images = Array.from(
+      document.querySelectorAll<HTMLImageElement>(".hero-scroll img, header img"),
+    ).filter((img) => img.loading !== "lazy");
+    const imageReady = images.map((img) => img.decode().catch(() => {}));
+    const heroReady = new Promise<void>((resolve) => {
+      const check = () => {
+        if (cancelled) return resolve();
+        const hero = document.querySelector<HTMLElement>(".hero-portrait");
+        if (
+          !hero ||
+          hero.dataset.ready === "true" ||
+          (hero.dataset.engine === "poster" &&
+            hero.dataset.initialized === "true")
+        )
+          resolve();
+        else setTimeout(check, 100);
+      };
+      check();
+    });
+    const readyTimeout = setTimeout(() => {
+      document.documentElement.dataset.contentReady = "true";
+    }, 12000);
+    Promise.allSettled([document.fonts.ready, ...imageReady, heroReady]).then(
+      () => {
+        if (!cancelled) document.documentElement.dataset.contentReady = "true";
+      },
+    );
     let finished = false;
     let release: ReturnType<typeof setTimeout> | undefined;
     const finish = (fade: boolean) => {
       if (finished) return;
       finished = true;
+      try { sessionStorage.setItem("practiscale-intro-seen", "1"); } catch {}
       clearTimeout(guard);
       if (fade && root.current) {
         root.current.style.transition = "opacity 180ms ease";
@@ -59,7 +89,7 @@ export default function Preloader() {
           break;
       }
     };
-    const guard = setTimeout(() => finish(true), 9000);
+    const guard = setTimeout(() => finish(true), 16000);
     window.addEventListener("message", message);
     // The iframe starts with the server-rendered page. Request its current
     // state in case it sent ready or complete before React hydrated.
@@ -72,6 +102,9 @@ export default function Preloader() {
     currentFrame?.addEventListener("load", sync);
     sync();
     return () => {
+      cancelled = true;
+      clearTimeout(readyTimeout);
+      delete document.documentElement.dataset.contentReady;
       clearTimeout(guard);
       cancelAnimationFrame(focus);
       clearTimeout(release);
