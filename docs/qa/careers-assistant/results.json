@@ -1,0 +1,57 @@
+[
+  {
+    "name": "desktop",
+    "rect": {
+      "x": 1116.25,
+      "y": 260,
+      "width": 303.75,
+      "height": 540
+    },
+    "sound": {
+      "muted": false,
+      "src": "/media/founder/ceo-story-portrait-v062.mp4"
+    },
+    "muted": true,
+    "focus": true,
+    "errors": []
+  },
+  {
+    "name": "mobile",
+    "rect": {
+      "x": 63.5,
+      "y": 20,
+      "width": 310.5,
+      "height": 552
+    },
+    "sound": {
+      "muted": false,
+      "src": "/media/founder/ceo-story-portrait-v062.mp4"
+    },
+    "muted": true,
+    "focus": true,
+    "errors": []
+  },
+  {
+    "name": "laptop",
+    "rect": {
+      "x": 1043.9375,
+      "y": 20,
+      "width": 302.0625,
+      "height": 537
+    },
+    "sound": {
+      "muted": false,
+      "src": "/media/founder/ceo-story-portrait-v062.mp4"
+    },
+    "muted": true,
+    "focus": true,
+    "errors": []
+  },
+  {
+    "reducedMotion": {
+      "paused": true,
+      "src": null,
+      "poster": "http://127.0.0.1:3000/media/assistant/ceo-loop-poster.webp"
+    }
+  }
+]
