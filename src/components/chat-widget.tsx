@@ -9,6 +9,7 @@ type Widget = HTMLElement & {
 
 export default function ChatWidget() {
   const [load, setLoad] = useState(false);
+  const [assistantReady, setAssistantReady] = useState(false);
   useEffect(() => {
     const mobile = matchMedia("(max-width: 767px)");
     let cancelled = false;
@@ -51,12 +52,21 @@ export default function ChatWidget() {
     };
   }, []);
   return load ? (
-    <Script
-      id="ghl-chat-widget"
-      src="https://widgets.leadconnectorhq.com/loader.js"
-      data-resources-url="https://widgets.leadconnectorhq.com/chat-widget/loader.js"
-      data-widget-id="6b10595186c0cec0982c702c"
-      strategy="lazyOnload"
-    />
+    <>
+      <Script
+        src="/assistant/ps-video-launcher.js"
+        strategy="lazyOnload"
+        onReady={() => setAssistantReady(true)}
+      />
+      {assistantReady && (
+        <Script
+          id="ghl-chat-widget"
+          src="https://widgets.leadconnectorhq.com/loader.js"
+          data-resources-url="https://widgets.leadconnectorhq.com/chat-widget/loader.js"
+          data-widget-id="6b105538e43c0b56bb560e93"
+          strategy="lazyOnload"
+        />
+      )}
+    </>
   ) : null;
 }
