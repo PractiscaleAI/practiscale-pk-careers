@@ -1,7 +1,7 @@
 /* PractiScale careers assistant: video launcher for the GoHighLevel (GHL) chat widget.
-   Loads after the GHL widget script (widget ID 6b105538e43c0b56bb560e93, Live chat + Voice AI).
+   Loads after the GHL widget script (widget ID 6b10595186c0cec0982c702c, Live chat).
    Hides GHL's own bubble, shows a talking-video bubble and a full portrait video card,
-   and opens GHL's Live chat or Voice chat screens through window.leadConnector.chatWidget.
+   and opens GHL's Live chat screen through window.leadConnector.chatWidget.
    Optional overrides: set window.psAssistantConfig = { ... } before this file loads. */
 (function () {
   if (window.__psCA) return;
@@ -14,8 +14,7 @@
     fullSrc: '/media/founder/ceo-story-portrait-v062.mp4', // plays from the start with sound after "Unmute"
     poster: '/media/assistant/ceo-loop-poster.webp',
     title: 'Questions about a role?',
-    subtitle: 'Chat or call our AI careers assistant.',
-    note: 'Audio call uses your microphone. English only.',
+    subtitle: 'Chat with our AI careers assistant.',
     footer: 'PractiScale Careers',
     teaser: 'Questions about a role? Ask our AI assistant',
     teaserDelayMs: 3000,
@@ -29,18 +28,6 @@
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function api() { return window.leadConnector && window.leadConnector.chatWidget; }
   function hosts() { return Array.prototype.slice.call(document.querySelectorAll('chat-widget')); }
-  function deepAll(root, sel, out) {
-    out = out || [];
-    if (!root) return out;
-    root.querySelectorAll(sel).forEach(function (e) { out.push(e); });
-    root.querySelectorAll('*').forEach(function (e) { if (e.shadowRoot) deepAll(e.shadowRoot, sel, out); });
-    return out;
-  }
-  function findInWidget(sel) {
-    var out = [];
-    hosts().forEach(function (h) { deepAll(h.shadowRoot, sel, out); });
-    return out.filter(function (e) { var r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
-  }
   function play(v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var saveData = !!(navigator.connection && navigator.connection.saveData);
@@ -53,7 +40,7 @@
       if (h.shadowRoot && !h.shadowRoot.getElementById('ps-ca-hide')) {
         var st = document.createElement('style');
         st.id = 'ps-ca-hide';
-        st.textContent = '#lc_text-widget--btn{display:none!important}';
+        st.textContent = '#lc_text-widget--btn, #lc_text-widget--prompt { display: none !important }';
         h.shadowRoot.appendChild(st);
         h.setAttribute('data-ps-launcher-ready', 'true');
       }
@@ -92,12 +79,10 @@
     '#ps-ca .ps-overlay{position:absolute;left:0;right:0;bottom:34px;padding:0 16px 14px;text-align:center;color:#fff}',
     '#ps-ca .ps-title{margin:0 0 4px;font-size:24px;font-weight:800;line-height:1.15;letter-spacing:-.01em;text-shadow:0 2px 10px rgba(0,0,0,.35)}',
     '#ps-ca .ps-sub{margin:0 0 14px;font-size:14px;line-height:1.4;color:rgba(255,255,255,.92)}',
-    '#ps-ca .ps-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}',
+    '#ps-ca .ps-actions{display:grid;grid-template-columns:1fr;gap:10px}',
     '#ps-ca .ps-btn{height:70px;border:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700;transition:transform .15s ease,filter .15s ease}',
     '#ps-ca .ps-btn:hover{transform:translateY(-1px);filter:brightness(1.05)}',
-    '#ps-ca .ps-call{background:rgba(255,255,255,.94);color:' + T + '}',
     '#ps-ca .ps-chat{background:' + M + ';color:' + T + '}',
-    '#ps-ca .ps-note{margin:9px 0 0;font-size:11.5px;color:rgba(255,255,255,.82)}',
     '#ps-ca .ps-footer{position:absolute;left:0;right:0;bottom:0;height:34px;background:' + T + ';color:#fff;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center}',
     '@media (max-width:' + CFG.mobileMax + 'px){',
     '  #ps-ca{right:16px;bottom:16px}',
@@ -115,8 +100,7 @@
     down: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
     muted: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>',
     sound: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14"/></svg>',
-    chat: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16a2 2 0 012 2v10a2 2 0 01-2 2H9l-5 4v-4a2 2 0 01-2-2V6a2 2 0 012-2z"/></svg>',
-    mic: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v4"/></svg>'
+    chat: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16a2 2 0 012 2v10a2 2 0 01-2 2H9l-5 4v-4a2 2 0 01-2-2V6a2 2 0 012-2z"/></svg>'
   };
 
   var root = document.createElement('div');
@@ -131,10 +115,8 @@
         '<p class="ps-title">' + esc(CFG.title) + '</p>' +
         '<p class="ps-sub">' + esc(CFG.subtitle) + '</p>' +
         '<div class="ps-actions">' +
-          '<button class="ps-btn ps-call" type="button">' + ICON.mic + '<span>Audio Call</span></button>' +
           '<button class="ps-btn ps-chat" type="button">' + ICON.chat + '<span>Start Chat</span></button>' +
         '</div>' +
-        '<p class="ps-note">' + esc(CFG.note) + '</p>' +
       '</div>' +
       '<div class="ps-footer">' + esc(CFG.footer) + '</div>' +
     '</div>' +
@@ -214,26 +196,15 @@
 
   /* ---------- open a GHL channel ---------- */
   var busy = false;
-  async function openChannel(kind) {
+  async function openChannel() {
     if (busy) return;
     busy = true;
     showCard(false);
-    for (var w = 0; w < 40 && !api(); w++) await sleep(150);
-    var a = api();
-    if (!a) { busy = false; return; }
-    var re = kind === 'voice' ? /voice/i : /live chat/i;
-    a.openWidget();
-    var wentBack = false;
-    for (var i = 0; i < 50; i++) {
-      await sleep(150);
-      var target = findInWidget('ion-button.chat-selection-button').filter(function (b) { return re.test(b.textContent); })[0];
-      if (target) { target.click(); break; }
-      if (!wentBack && i >= 6) {
-        var back = findInWidget('ion-button.lc_text-widget--back-button')[0];
-        if (back) { back.click(); wentBack = true; }
-      }
-    }
-    busy = false;
+    try {
+      for (var w = 0; w < 100 && !api(); w++) await sleep(150);
+      var a = api();
+      if (a) a.openWidget();
+    } finally { busy = false; }
   }
 
   /* ---------- events ---------- */
@@ -246,8 +217,7 @@
   teaser.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showCard(true); } });
   $('.ps-close').addEventListener('click', function () { showCard(false); bubble.focus(); });
   muteBtn.addEventListener('click', function () { setSound(muteBtn.getAttribute('aria-pressed') !== 'true'); });
-  $('.ps-chat').addEventListener('click', function () { openChannel('chat'); });
-  $('.ps-call').addEventListener('click', function () { openChannel('voice'); });
+  $('.ps-chat').addEventListener('click', function () { openChannel(); });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && root.classList.contains('show-card')) { showCard(false); bubble.focus(); }
   });
