@@ -63,7 +63,7 @@ export default function ChatWidget() {
           id="ghl-chat-widget"
           src="https://widgets.leadconnectorhq.com/loader.js"
           data-resources-url="https://widgets.leadconnectorhq.com/chat-widget/loader.js"
-          data-widget-id="6b105538e43c0b56bb560e93"
+          data-widget-id="6b10595186c0cec0982c702c"
           strategy="lazyOnload"
         />
       )}
